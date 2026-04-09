@@ -1,0 +1,55 @@
+# ── Core deep learning ──────────────────────────────────────────────────────
+torch>=2.0.0
+torchvision>=0.15.0
+
+# ── Hugging Face ecosystem ───────────────────────────────────────────────────
+diffusers>=0.27.0
+transformers>=4.38.0
+huggingface_hub>=0.22.0
+peft>=0.9.0
+accelerate>=0.28.0         # faster model loading and mixed precision
+
+# ── 3D geometry & mesh ───────────────────────────────────────────────────────
+trimesh>=4.0.0
+pymeshlab                  # mesh simplification (quadric edge collapse)
+diso                       # differentiable iso-surface extraction
+open3d>=0.17.0             # point cloud ops, normal estimation, visualization
+scipy>=1.10.0              # spatial transforms, interpolation
+shapely>=2.0.0             # 2D polygon ops (used in UV unwrapping helpers)
+
+# ── Image processing ─────────────────────────────────────────────────────────
+opencv-python>=4.8.0
+Pillow>=10.0.0
+scikit-image>=0.21.0
+imageio>=2.31.0            # reading/writing image sequences and video frames
+imageio-ffmpeg             # video export of turntable renders
+
+# ── Scientific computing ──────────────────────────────────────────────────────
+numpy==1.26.4              # pinned for ABI compatibility with trimesh & diso
+einops>=0.7.0
+omegaconf>=2.3.0           # YAML/structured configs
+
+# ── Type checking & utilities ─────────────────────────────────────────────────
+jaxtyping>=0.2.25
+typeguard>=4.0.0
+
+# ── CLI & progress ────────────────────────────────────────────────────────────
+tqdm>=4.66.0               # progress bars
+rich>=13.0.0               # pretty terminal output and logging
+click>=8.1.0               # alternative CLI builder (used in export_utils)
+
+# ── Web UI (Gradio) ───────────────────────────────────────────────────────────
+gradio>=4.20.0             # browser-based demo interface
+
+# ── Logging & experiment tracking ─────────────────────────────────────────────
+tensorboard>=2.15.0        # optional: log metrics during batch runs
+# wandb                    # optional: uncomment for Weights & Biases tracking
+
+# ── Optional: VAE encoder (requires torch-cluster) ────────────────────────────
+# torch-cluster            # uncomment AND uncomment Line 15 in autoencoder_kl_triposg.py
+
+# ── Optional: FBX export ─────────────────────────────────────────────────────
+# fbx-python               # uncomment for FBX export support
+
+# ── Optional: faster attention (highly recommended for A100/H100) ─────────────
+# flash-attn>=2.5.0        # uncomment if supported by your GPU + CUDA version

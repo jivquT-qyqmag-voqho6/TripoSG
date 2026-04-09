@@ -1,0 +1,98 @@
+version: "3.9"
+
+# ── TripoSG Docker Compose ────────────────────────────────────────────────────
+#
+# Start all services:
+#   docker compose up
+#
+# Start only the Gradio UI:
+#   docker compose up gradio
+#
+# Start only the REST API:
+#   docker compose up api
+#
+# Start only the MCP server:
+#   docker compose up mcp
+
+services:
+
+  # ── Gradio Web UI ────────────────────────────────────────────────────────
+  gradio:
+    build: .
+    image: triposg:latest
+    command: python gradio_app.py --host 0.0.0.0 --port 7860
+    ports:
+      - "7860:7860"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ./pretrained_weights:/workspace/pretrained_weights
+      - ./output:/workspace/output
+      - hf_cache:/workspace/.cache/huggingface
+    environment:
+      - TRIPOSG_DEVICE=cuda
+      - PYOPENGL_PLATFORM=osmesa
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── FastAPI REST server ───────────────────────────────────────────────────
+  api:
+    build: .
+    image: triposg:latest
+    command: python server.py --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ./pretrained_weights:/workspace/pretrained_weights
+      - hf_cache:/workspace/.cache/huggingface
+    environment:
+      - TRIPOSG_DEVICE=cuda
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── MCP Server (SSE transport) ────────────────────────────────────────────
+  mcp:
+    build: .
+    image: triposg:latest
+    command: python mcp_server.py --transport sse --host 0.0.0.0 --port 8765
+    ports:
+      - "8765:8765"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ./pretrained_weights:/workspace/pretrained_weights
+      - hf_cache:/workspace/.cache/huggingface
+    environment:
+      - TRIPOSG_DEVICE=cuda
+      - TRIPOSG_WEIGHTS=/workspace/pretrained_weights/TripoSG
+      - RMBG_WEIGHTS=/workspace/pretrained_weights/RMBG-1.4
+      - TRIPOSG_SCRIBBLE_WEIGHTS=/workspace/pretrained_weights/TripoSG-scribble
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
